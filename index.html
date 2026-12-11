@@ -174,14 +174,14 @@ async function loadReleases() {
     }
     if (!res.ok && res.status !== 404) throw new Error(res.status);
     const items = res.ok ? await res.json() : [];
-    const releases = items.filter(f => f.type === "file" && /\.html?$/i.test(f.name)).sort(compareNewestFirst);
+    const releases = items.filter(f => f.type === "file" && /(\.html?|\d)$/i.test(f.name)).sort(compareNewestFirst);
     $("list").replaceChildren(...releases.map(f => {
       const li = el("li"), info = el("div", "", "info"), a = el("a", "", "btn");
       info.append(el("strong", f.name.replace(/\.html?$/i, "")), el("div", `${Math.round(f.size / 1024)} KB`, "muted"));
       a.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-restore"/></svg>';
       a.append("Download");
       a.setAttribute("aria-label", `Download ${f.name}`);
-      wire(a, f.path, f.name);
+      wire(a, f.path, /\.html?$/i.test(f.name) ? f.name : `${f.name}.html`);
       li.append(info, a);
       return li;
     }));
